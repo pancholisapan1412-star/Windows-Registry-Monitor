@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Windows Registry Security Dashboard | Demo</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #e5e7eb;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #38bdf8;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 8px;
+        }
+
+        .demo-banner {
+            background: #422006;
+            color: #fde68a;
+            padding: 14px;
+            border: 1px solid #92400e;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card, .section {
+            background: #172033;
+            border: 1px solid #263449;
+            border-radius: 12px;
+            padding: 23px;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .blue { color: #38bdf8; }
+        .orange { color: #fb923c; }
+        .red { color: #f87171; }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            font-size: 19px;
+            margin-bottom: 18px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            color: #38bdf8;
+        }
+
+        .risk {
+            font-weight: bold;
+        }
+
+        .critical, .high {
+            color: #f87171;
+        }
+
+        .medium {
+            color: #fb923c;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>Windows Registry Security Dashboard</h1>
+            <p class="subtitle">
+                Registry Monitoring & Threat Detection
+            </p>
+        </div>
+    </header>
+
+    <div class="demo-banner">
+        <strong>DEMO MODE:</strong>
+        This public dashboard displays simulated sample data.
+        It does not access or monitor any real Windows Registry.
+    </div>
+
+    <div class="stats">
+
+        <div class="card">
+            <h3>Total Scans</h3>
+            <div class="number blue">
+                {{ stats.total_scans }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Registry Changes</h3>
+            <div class="number orange">
+                {{ stats.total_changes }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Suspicious Alerts</h3>
+            <div class="number red">
+                {{ stats.suspicious_alerts }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Critical Alerts</h3>
+            <div class="number red">
+                {{ stats.critical_alerts }}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <h2>Sample Security Alerts</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Registry Value</th>
+                        <th>Registry Location</th>
+                        <th>Risk Level</th>
+                        <th>Recommended Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for alert in alerts %}
+
+                    <tr>
+                        <td>{{ alert.name }}</td>
+
+                        <td>{{ alert.location }}</td>
+
+                        <td class="risk {{ alert.risk|lower }}">
+                            {{ alert.risk }}
+                        </td>
+
+                        <td>{{ alert.status }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <h2>Security Overview</h2>
+
+        <canvas id="alertChart" height="100"></canvas>
+
+    </div>
+
+    <div class="section">
+
+        <h2>Demo Dashboard Information</h2>
+
+        <p>
+            Last page refresh: {{ current_time }}
+        </p>
+
+        <p style="margin-top: 12px; color: #94a3b8;">
+            All figures and alerts shown here are predefined
+            examples for demonstration purposes.
+        </p>
+
+    </div>
+
+    <div class="footer">
+        Windows Registry Monitoring System |
+        Cybersecurity Portfolio Project
+    </div>
+
+</div>
+
+<script>
+
+    const alertData = {
+        labels: ['Critical', 'High', 'Medium'],
+
+        datasets: [{
+            data: [
+                {{ alerts|selectattr("risk", "equalto", "CRITICAL")|list|length }},
+                {{ alerts|selectattr("risk", "equalto", "HIGH")|list|length }},
+                {{ alerts|selectattr("risk", "equalto", "MEDIUM")|list|length }}
+            ],
+
+            backgroundColor: [
+                '#ef4444',
+                '#f97316',
+                '#eab308'
+            ],
+
+            borderWidth: 0
+        }]
+    };
+
+    new Chart(document.getElementById('alertChart'), {
+        type: 'doughnut',
+        data: alertData,
+
+        options: {
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#e5e7eb'
+                    }
+                }
+            }
+        }
+    });
+
+</script>
+
+</body>
+</html>
