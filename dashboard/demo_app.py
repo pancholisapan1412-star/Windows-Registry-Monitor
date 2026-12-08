@@ -1,3 +1,4 @@
+import os
 
 from flask import Flask, render_template
 from datetime import datetime
@@ -54,11 +55,13 @@ def dashboard():
 
 if __name__ == "__main__":
 
+    port = int(os.environ.get("PORT", 5001))
+
     print("Starting Public Demo Dashboard...")
-    print("Open: http://127.0.0.1:5001")
+    print(f"Dashboard running on port: {port}")
 
     app.run(
-        host="127.0.0.1",
-        port=5001,
+        host="0.0.0.0",
+        port=port,
         debug=False
     )
